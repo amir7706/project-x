@@ -70,6 +70,13 @@ export interface Config {
     users: User;
     media: Media;
     categories: Category;
+    brands: Brand;
+    orders: Order;
+    partners: Partner;
+    products: Product;
+    promotions: Promotion;
+    reviews: Review;
+    'virtual-try-on': VirtualTryOn;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +87,13 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    brands: BrandsSelect<false> | BrandsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    promotions: PromotionsSelect<false> | PromotionsSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    'virtual-try-on': VirtualTryOnSelect<false> | VirtualTryOnSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -129,6 +143,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  roles: ('admin' | 'editor' | 'user')[];
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -184,6 +199,7 @@ export interface Media {
 export interface Category {
   id: number;
   name: string;
+  slug: string;
   type: 'icon' | 'image';
   icon?: string | null;
   image?: (number | null) | Media;
@@ -191,6 +207,328 @@ export interface Category {
   showOnHome?: boolean | null;
   showOnShop?: boolean | null;
   priority?: number | null;
+  parent?: (number | null) | Category;
+  /**
+   * Small icon for mobile menus (SVG/PNG)
+   */
+  categoryIcon?: (number | null) | Media;
+  /**
+   * Main banner for Desktop (GIF/Image) - Recommended 1920px width
+   */
+  bannerDesktop: number | Media;
+  /**
+   * Tablet version - Recommended 1024px width
+   */
+  bannerTablet?: (number | null) | Media;
+  /**
+   * Mobile version - Recommended 600px width
+   */
+  bannerMobile?: (number | null) | Media;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands".
+ */
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  featured?: boolean | null;
+  /**
+   * Primary brand logo (Optimized as WebP)
+   */
+  logo: number | Media;
+  /**
+   * Small text shown above brand name on homepage
+   */
+  eyebrow?: string | null;
+  /**
+   * Main headline shown on homepage
+   */
+  headline?: string | null;
+  /**
+   * Upload a flag icon (PNG or SVG)
+   */
+  countryFlags?: (number | null) | Media;
+  /**
+   * Width in pixels for the frontend
+   */
+  flagSize?: number | null;
+  /**
+   * Desktop Hero Banner or GIF (1920px width)
+   */
+  brandBannerDesktop?: (number | null) | Media;
+  /**
+   * Tablet Hero Banner (1024px width)
+   */
+  brandBannerTablet?: (number | null) | Media;
+  /**
+   * Mobile Hero Banner (600px width)
+   */
+  brandBannerMobile?: (number | null) | Media;
+  /**
+   * Hero image for brand focus section on homepage (Aspect ratio 4:5 recommended)
+   */
+  heroImage?: (number | null) | Media;
+  originCountry?: string | null;
+  website?: string | null;
+  phone?: string | null;
+  /**
+   * The official Brand Story
+   */
+  description?: string | null;
+  /**
+   * Automatically calculated from product ratings
+   */
+  averageRating?: number | null;
+  /**
+   * Automatically calculated total reviews
+   */
+  totalReviews?: number | null;
+  isPremium?: boolean | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  user: number | User;
+  items: {
+    product: number | Product;
+    quantity?: number | null;
+    /**
+     * Price of the item when it was bought
+     */
+    priceAtPurchase?: number | null;
+    id?: string | null;
+  }[];
+  total: number;
+  status?: ('pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled') | null;
+  stripePaymentIntentID?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  name: string;
+  slug?: string | null;
+  featured?: boolean | null;
+  /**
+   * Will appear in the Seasonal Edit section on homepage
+   */
+  seasonal?: boolean | null;
+  stats?: {
+    /**
+     * Total published reviews
+     */
+    totalReviews?: number | null;
+    /**
+     * Average score (1-5)
+     */
+    averageRating?: number | null;
+    /**
+     * The mathematical sum of all stars
+     */
+    totalStarsSum?: number | null;
+  };
+  baseOriginalPrice: number;
+  baseSellingPrice: number;
+  baseDiscountPercent?: number | null;
+  /**
+   * Select one or more badges to show on the product card.
+   */
+  promoBadge?: ('new' | 'best-seller' | 'featured' | 'flash')[] | null;
+  excludeFromPromotions?: boolean | null;
+  videoUrl?: string | null;
+  brand: number | Brand;
+  mainCategory: number | Category;
+  subCategory?: (number | null) | Category;
+  soldBy: number | Partner;
+  variants: {
+    shadeName: string;
+    tagline?: string | null;
+    size?: string | null;
+    inventory: number;
+    variantShortDescription?: string | null;
+    variantHighlights?: {
+      label1?: string | null;
+      value1?: string | null;
+      label2?: string | null;
+      value2?: string | null;
+      label3?: string | null;
+      value3?: string | null;
+    };
+    variantOriginalPrice?: number | null;
+    variantSellingPrice?: number | null;
+    variantDiscountPercent?: number | null;
+    variantMobilePrice?: number | null;
+    variantNewUserPrice?: number | null;
+    vtoConfig?: (number | null) | VirtualTryOn;
+    colorHex?: string | null;
+    variantFeaturedImage: number | Media;
+    variantGallery?:
+      | {
+          image: number | Media;
+          id?: string | null;
+        }[]
+      | null;
+    id?: string | null;
+  }[];
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  ingredients?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  howToUse?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  formulation?: ('Liquid' | 'Cream' | 'Powder' | 'Gel' | 'Stick' | 'Serum') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "virtual-try-on".
+ */
+export interface VirtualTryOn {
+  id: number;
+  name: string;
+  /**
+   * Which category uses this AR logic? (e.g., Lipsticks)
+   */
+  vtoCategory: number | Category;
+  arType: 'lips' | 'eyes' | 'face';
+  trackingPrecision?: ('high' | 'standard') | null;
+  finishEffect: 'matte' | 'gloss' | 'metallic' | 'sheer';
+  /**
+   * How much light reflects (0.0 to 1.0)
+   */
+  reflectionIntensity?: number | null;
+  /**
+   * Softness of edges (0.0 to 1.0)
+   */
+  blurAmount?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promotions".
+ */
+export interface Promotion {
+  id: number;
+  name: string;
+  desktopBanner: number | Media;
+  mobileBanner: number | Media;
+  bannerLink?: string | null;
+  promoType: 'percentage' | 'fixed';
+  discountValue: number;
+  startDate: string;
+  endDate: string;
+  /**
+   * If checked, discount only applies when code is entered.
+   */
+  isCouponRequired?: boolean | null;
+  couponCode?: string | null;
+  /**
+   * How many times can 1 customer use this?
+   */
+  usageLimitPerUser?: number | null;
+  /**
+   * Stop promotion after X total uses (e.g. first 500 users)
+   */
+  totalUsageLimit?: number | null;
+  platformRestriction?: ('both' | 'app' | 'web') | null;
+  appliesTo?: ('all' | 'category' | 'brand' | 'products') | null;
+  targetCategory?: (number | Category)[] | null;
+  targetBrand?: (number | Brand)[] | null;
+  targetProducts?: (number | Product)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  status?: ('pending' | 'published' | 'rejected') | null;
+  /**
+   * Check this if the user has a confirmed order for this item.
+   */
+  isVerifiedPurchase?: boolean | null;
+  userName: string;
+  userEmail: string;
+  rating: number;
+  product: number | Product;
+  title: string;
+  comment: string;
+  reviewImages?:
+    | {
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -229,6 +567,34 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'brands';
+        value: number | Brand;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'promotions';
+        value: number | Promotion;
+      } | null)
+    | ({
+        relationTo: 'reviews';
+        value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'virtual-try-on';
+        value: number | VirtualTryOn;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -277,6 +643,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -332,6 +699,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   type?: T;
   icon?: T;
   image?: T;
@@ -339,6 +707,200 @@ export interface CategoriesSelect<T extends boolean = true> {
   showOnHome?: T;
   showOnShop?: T;
   priority?: T;
+  parent?: T;
+  categoryIcon?: T;
+  bannerDesktop?: T;
+  bannerTablet?: T;
+  bannerMobile?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  featured?: T;
+  logo?: T;
+  eyebrow?: T;
+  headline?: T;
+  countryFlags?: T;
+  flagSize?: T;
+  brandBannerDesktop?: T;
+  brandBannerTablet?: T;
+  brandBannerMobile?: T;
+  heroImage?: T;
+  originCountry?: T;
+  website?: T;
+  phone?: T;
+  description?: T;
+  averageRating?: T;
+  totalReviews?: T;
+  isPremium?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  user?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        quantity?: T;
+        priceAtPurchase?: T;
+        id?: T;
+      };
+  total?: T;
+  status?: T;
+  stripePaymentIntentID?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  featured?: T;
+  seasonal?: T;
+  stats?:
+    | T
+    | {
+        totalReviews?: T;
+        averageRating?: T;
+        totalStarsSum?: T;
+      };
+  baseOriginalPrice?: T;
+  baseSellingPrice?: T;
+  baseDiscountPercent?: T;
+  promoBadge?: T;
+  excludeFromPromotions?: T;
+  videoUrl?: T;
+  brand?: T;
+  mainCategory?: T;
+  subCategory?: T;
+  soldBy?: T;
+  variants?:
+    | T
+    | {
+        shadeName?: T;
+        tagline?: T;
+        size?: T;
+        inventory?: T;
+        variantShortDescription?: T;
+        variantHighlights?:
+          | T
+          | {
+              label1?: T;
+              value1?: T;
+              label2?: T;
+              value2?: T;
+              label3?: T;
+              value3?: T;
+            };
+        variantOriginalPrice?: T;
+        variantSellingPrice?: T;
+        variantDiscountPercent?: T;
+        variantMobilePrice?: T;
+        variantNewUserPrice?: T;
+        vtoConfig?: T;
+        colorHex?: T;
+        variantFeaturedImage?: T;
+        variantGallery?:
+          | T
+          | {
+              image?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  description?: T;
+  ingredients?: T;
+  howToUse?: T;
+  formulation?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promotions_select".
+ */
+export interface PromotionsSelect<T extends boolean = true> {
+  name?: T;
+  desktopBanner?: T;
+  mobileBanner?: T;
+  bannerLink?: T;
+  promoType?: T;
+  discountValue?: T;
+  startDate?: T;
+  endDate?: T;
+  isCouponRequired?: T;
+  couponCode?: T;
+  usageLimitPerUser?: T;
+  totalUsageLimit?: T;
+  platformRestriction?: T;
+  appliesTo?: T;
+  targetCategory?: T;
+  targetBrand?: T;
+  targetProducts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  status?: T;
+  isVerifiedPurchase?: T;
+  userName?: T;
+  userEmail?: T;
+  rating?: T;
+  product?: T;
+  title?: T;
+  comment?: T;
+  reviewImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "virtual-try-on_select".
+ */
+export interface VirtualTryOnSelect<T extends boolean = true> {
+  name?: T;
+  vtoCategory?: T;
+  arType?: T;
+  trackingPrecision?: T;
+  finishEffect?: T;
+  reflectionIntensity?: T;
+  blurAmount?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -412,6 +974,17 @@ export interface Home {
           badgeColor?: string | null;
           headline?: string | null;
           headlineColor?: string | null;
+          overlay?:
+            | (
+                | 'bg-transparent'
+                | 'bg-gradient-to-r from-black/20 to-transparent'
+                | 'bg-gradient-to-r from-black/40 to-transparent'
+                | 'bg-gradient-to-r from-black/60 to-transparent'
+                | 'bg-black/20'
+                | 'bg-black/40'
+                | 'bg-black/60'
+              )
+            | null;
           buttonText?: string | null;
           link?: string | null;
         };
@@ -432,6 +1005,17 @@ export interface Home {
         id?: string | null;
       }[]
     | null;
+  seasonalCollection?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    browseButtonText?: string | null;
+    /**
+     * URL for the "Browse Collection" button (e.g., /shop, /collection/seasonal)
+     */
+    browseButtonLink?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -467,6 +1051,7 @@ export interface HomeSelect<T extends boolean = true> {
               badgeColor?: T;
               headline?: T;
               headlineColor?: T;
+              overlay?: T;
               buttonText?: T;
               link?: T;
             };
@@ -489,6 +1074,16 @@ export interface HomeSelect<T extends boolean = true> {
               link?: T;
             };
         id?: T;
+      };
+  seasonalCollection?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        browseButtonText?: T;
+        browseButtonLink?: T;
       };
   updatedAt?: T;
   createdAt?: T;

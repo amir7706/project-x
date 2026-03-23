@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-tertiary-container: #b4b2b2;
@@ -60,7 +60,7 @@
 }
 
 @utility gold-gradient {
-  background: linear-gradient(135deg, #735C00 0%, #D4AF37 100%);
+  background: linear-gradient(135deg, #735c00 0%, #d4af37 100%);
 }
 
 @utility product-card-shadow {
@@ -83,6 +83,49 @@
   & .text-overlay {
     z-index: 5;
   }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-bounce {
+  animation: bounce 0.5s ease-in-out;
+}
+
+.animate-pulse-once {
+  animation: pulse 0.3s ease-in-out;
 }
 
 :root {

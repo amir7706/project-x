@@ -20,6 +20,28 @@ export const Categories: CollectionConfig = {
       required: true,
     },
     {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      admin: {
+        position: 'sidebar',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ data, value }) => {
+            if (data?.name && !value) {
+              return data.name
+                .toLowerCase()
+                .replace(/ /g, '-')
+                .replace(/[^\w-]+/g, '')
+            }
+            return value
+          },
+        ],
+      },
+    },
+    {
       name: 'type',
       type: 'select',
       label: 'Image Type',
@@ -71,6 +93,58 @@ export const Categories: CollectionConfig = {
       type: 'number',
       label: 'Display Order (1 = first)',
       defaultValue: 10,
+    },
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'categories',
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Banners & Visuals',
+          fields: [
+            {
+              name: 'categoryIcon',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Small icon for mobile menus (SVG/PNG)' },
+            },
+            {
+              name: 'bannerDesktop',
+              type: 'upload',
+              relationTo: 'media',
+              required: true,
+              admin: {
+                description: 'Main banner for Desktop (GIF/Image) - Recommended 1920px width',
+              },
+            },
+            {
+              name: 'bannerTablet',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Tablet version - Recommended 1024px width' },
+            },
+            {
+              name: 'bannerMobile',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Mobile version - Recommended 600px width' },
+            },
+          ],
+        },
+        {
+          label: 'SEO & Marketing',
+          fields: [
+            { name: 'metaTitle', type: 'text' },
+            { name: 'metaDescription', type: 'textarea' },
+          ],
+        },
+      ],
     },
   ],
 }

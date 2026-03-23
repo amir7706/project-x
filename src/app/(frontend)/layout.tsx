@@ -3,21 +3,23 @@ import { Inter, Noto_Serif } from 'next/font/google'
 import './globals.css'
 import NavBar from '@/components/layout/NavBar'
 import Footer from '@/components/layout/Footer'
+import { CartProvider } from '@/context/CartContext'
+import CartNotification from '@/components/ui/CartNotification'
 
 const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  variable: '--font-inter',
+  subsets: ['latin'],
 })
 
 const notoSerif = Noto_Serif({
-  variable: "--font-noto-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
+  variable: '--font-noto-serif',
+  subsets: ['latin'],
+  weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
 })
 
 export const metadata = {
-  title: "Aura Gilded | K-Beauty Bangladesh",
+  title: 'Aura Gilded | K-Beauty Bangladesh',
   description: "Dhaka's premier destination for curated K-Beauty. 100% authentic Korean skincare.",
 }
 
@@ -32,8 +34,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html 
-      lang="en" 
+    <html
+      lang="en"
       className={`${inter.variable} ${notoSerif.variable} antialiased`}
       suppressHydrationWarning
     >
@@ -51,17 +53,20 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         </style>
       </head>
       <body className="font-body selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
-        <NavBar />
-        
-        {/* FIX: Added pb-[80px] for mobile to prevent Bottom Nav from cutting content.
-          Added md:pb-0 to remove that space on desktop.
-          Added env(safe-area-inset-bottom) for iPhone home-bar support.
-        */}
-        <main className="flex-grow pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
-          {children}
-        </main>
-        
-        <Footer />
+        <CartProvider>
+          <NavBar />
+          <CartNotification />
+
+          {/* FIX: Added pb-[80px] for mobile to prevent Bottom Nav from cutting content.
+            Added md:pb-0 to remove that space on desktop.
+            Added env(safe-area-inset-bottom) for iPhone home-bar support.
+          */}
+          <main className="flex-grow pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+            {children}
+          </main>
+
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   )
